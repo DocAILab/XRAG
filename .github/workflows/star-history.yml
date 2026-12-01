@@ -20,9 +20,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Generate chart from GitHub star history
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+      - name: Download the original Star History chart
         run: python3 .github/scripts/update_star_history.py
       - name: Commit chart changes
         run: |
