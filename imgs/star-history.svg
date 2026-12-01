@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 294" width="800" height="294" role="img" aria-labelledby="title">
+  <title id="title">XRAG Star History, 612 stars</title>
+  <rect x=".5" y=".5" width="799" height="293" rx="12" fill="#fff" stroke="#dbe3ec"/>
+  <g font-family="system-ui, sans-serif" fill="#172b42">
+    <text x="24" y="36" font-size="21" font-weight="650">XRAG Star History</text>
+    <text x="758" y="36" font-size="16" font-weight="650" text-anchor="end">612 stars</text>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#475569">
+    <path d="M 65 245.0 H 758" stroke="#dbe3ec"/><text x="55" y="249.0" text-anchor="end">0</text>
+    <path d="M 65 199.8 H 758" stroke="#dbe3ec"/><text x="55" y="203.8" text-anchor="end">200</text>
+    <path d="M 65 154.5 H 758" stroke="#dbe3ec"/><text x="55" y="158.5" text-anchor="end">400</text>
+    <path d="M 65 109.2 H 758" stroke="#dbe3ec"/><text x="55" y="113.2" text-anchor="end">600</text>
+    <path d="M 65 64.0 H 758" stroke="#dbe3ec"/><text x="55" y="68.0" text-anchor="end">800</text>
+    <text x="65.0" y="268" text-anchor="middle">Sep 2024</text>
+    <text x="238.2" y="268" text-anchor="middle">Mar 2025</text>
+    <text x="411.5" y="268" text-anchor="middle">Oct 2025</text>
+    <text x="584.8" y="268" text-anchor="middle">May 2026</text>
+    <text x="758.0" y="268" text-anchor="middle">Nov 2026</text>
+  </g>
+  <path d="M 65 245 H 82.1 V 244.8 H 143.5 V 244.5 H 160.6 V 243.4 H 161.4 V 242.7 H 162.3 V 242.1 H 163.1 V 240.7 H 164.0 V 240.5 H 164.9 V 240.2 H 167.4 V 240.0 H 168.3 V 239.8 H 170.0 V 239.3 H 173.4 V 238.9 H 174.2 V 238.4 H 175.1 V 238.0 H 178.5 V 237.8 H 184.5 V 237.5 H 186.2 V 237.3 H 187.0 V 236.4 H 187.9 V 235.3 H 188.8 V 234.1 H 189.6 V 233.9 H 193.9 V 233.5 H 198.1 V 233.0 H 199.0 V 232.6 H 200.7 V 232.3 H 201.6 V 232.1 H 202.4 V 231.9 H 203.3 V 231.7 H 205.0 V 231.2 H 208.4 V 231.0 H 209.2 V 230.7 H 210.1 V 230.5 H 211.8 V 229.2 H 216.9 V 228.7 H 219.5 V 228.3 H 221.2 V 228.0 H 224.6 V 227.8 H 226.3 V 227.6 H 227.2 V 227.1 H 228.0 V 226.7 H 232.3 V 226.4 H 233.1 V 226.2 H 234.0 V 225.8 H 255.3 V 225.5 H 257.9 V 225.3 H 262.1 V 225.1 H 269.0 V 224.9 H 283.5 V 224.6 H 293.7 V 224.4 H 295.4 V 224.2 H 300.6 V 224.0 H 302.3 V 223.7 H 309.1 V 223.5 H 323.6 V 223.1 H 335.5 V 222.8 H 340.7 V 222.6 H 355.2 V 222.4 H 356.0 V 222.1 H 362.0 V 221.9 H 392.7 V 221.7 H 399.6 V 221.5 H 408.9 V 221.2 H 414.1 V 221.0 H 432.0 V 220.8 H 435.4 V 220.6 H 475.5 V 220.3 H 492.6 V 220.1 H 505.4 V 219.9 H 525.9 V 219.7 H 528.4 V 219.4 H 540.4 V 219.2 H 554.0 V 219.0 H 608.6 V 218.8 H 647.9 V 218.3 H 648.8 V 217.4 H 649.6 V 216.5 H 650.5 V 215.8 H 651.3 V 215.1 H 652.2 V 214.2 H 653.0 V 213.6 H 653.9 V 212.9 H 654.7 V 211.7 H 657.3 V 210.4 H 658.1 V 210.2 H 659.0 V 208.6 H 659.9 V 207.4 H 660.7 V 206.8 H 661.6 V 205.9 H 662.4 V 205.4 H 663.3 V 205.0 H 664.1 V 203.8 H 665.0 V 203.4 H 666.7 V 202.0 H 667.5 V 201.6 H 668.4 V 200.4 H 669.2 V 199.8 H 670.1 V 199.3 H 670.9 V 197.9 H 671.8 V 197.0 H 672.7 V 196.8 H 673.5 V 196.1 H 674.4 V 195.5 H 675.2 V 194.5 H 676.1 V 193.9 H 676.9 V 192.5 H 677.8 V 191.8 H 678.6 V 190.7 H 679.5 V 190.5 H 680.3 V 189.3 H 682.0 V 188.7 H 682.9 V 188.0 H 683.8 V 187.1 H 684.6 V 186.4 H 685.5 V 184.8 H 686.3 V 184.4 H 687.2 V 183.7 H 688.0 V 183.5 H 688.9 V 181.9 H 690.6 V 181.4 H 691.4 V 180.7 H 692.3 V 179.6 H 693.1 V 178.7 H 694.0 V 178.3 H 694.8 V 177.8 H 695.7 V 176.7 H 696.6 V 176.4 H 697.4 V 175.3 H 698.3 V 173.1 H 699.1 V 172.1 H 700.0 V 170.8 H 700.8 V 170.1 H 701.7 V 168.3 H 702.5 V 167.6 H 703.4 V 166.3 H 704.2 V 165.1 H 705.1 V 163.8 H 705.9 V 162.6 H 706.8 V 160.8 H 707.6 V 159.7 H 708.5 V 157.7 H 709.4 V 157.0 H 710.2 V 156.1 H 711.1 V 154.0 H 711.9 V 152.7 H 712.8 V 151.6 H 713.6 V 150.0 H 714.5 V 148.2 H 715.3 V 146.8 H 716.2 V 146.1 H 717.0 V 144.5 H 717.9 V 142.7 H 718.7 V 141.6 H 719.6 V 140.0 H 720.4 V 139.1 H 721.3 V 137.3 H 722.2 V 135.9 H 723.0 V 134.8 H 723.9 V 133.9 H 724.7 V 132.1 H 725.6 V 131.0 H 726.4 V 128.5 H 727.3 V 127.6 H 728.1 V 125.1 H 729.0 V 124.6 H 729.8 V 122.6 H 730.7 V 121.7 H 731.5 V 120.6 H 732.4 V 119.7 H 733.2 V 118.5 H 734.1 V 115.6 H 735.0 V 114.5 H 735.8 V 113.3 H 736.7 V 112.0 H 737.5 V 109.9 H 738.4 V 108.8 H 739.2 V 107.2 H 745.2 V 107.0 H 746.1 V 106.8 H 753.7 V 106.5 H 758" fill="none" stroke="#1768c4" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="758" cy="106.5" r="3.5" fill="#1768c4"/>
+</svg>

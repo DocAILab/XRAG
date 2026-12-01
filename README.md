@@ -440,4 +440,4 @@ Thank you for using XRAG! We hope it proves valuable in your research and develo
 
 
 
-[![Star History Chart](https://api.star-history.com/svg?repos=DocAILab/XRAG&type=Date)](https://star-history.com/#OWNER/REPO&Date)
+[![Star History Chart](imgs/star-history.svg)](https://www.star-history.com/?type=date&repos=DocAILab%2FXRAG)
