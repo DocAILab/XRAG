@@ -12,6 +12,9 @@
 [![DOI](https://img.shields.io/badge/DOI-10.1109%2FICDE65706.2026.00201-1070AD)](https://ieeexplore.ieee.org/document/11629265)
 [![Project Page](https://img.shields.io/badge/Project-Page-5351b9)](https://xiaolizhang77.github.io/XRAG/)
 
+
+https://github.com/user-attachments/assets/47f9fbb6-f9c3-4e19-bcb9-3970b275193e
+
 ## 📑 Table of Contents
 
 - [:mega: Updates](#mega-updates)
@@ -75,7 +78,6 @@ Welcome developers, researchers, and enthusiasts to join the XRAG open-source pr
 <img src="imgs/Framework.png" width="100%" align="center" alt="XRAG_Framework">
 XRAG is a benchmarking framework designed to evaluate the foundational components of advanced Retrieval-Augmented Generation (RAG) systems. By dissecting and analyzing each core module, XRAG provides insights into how different configurations and components impact the overall performance of RAG systems.
 
-https://github.com/user-attachments/assets/47f9fbb6-f9c3-4e19-bcb9-3970b275193e
 
 ---
 
