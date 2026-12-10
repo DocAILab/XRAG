@@ -75,6 +75,8 @@ Welcome developers, researchers, and enthusiasts to join the XRAG open-source pr
 <img src="imgs/Framework.png" width="100%" align="center" alt="XRAG_Framework">
 XRAG is a benchmarking framework designed to evaluate the foundational components of advanced Retrieval-Augmented Generation (RAG) systems. By dissecting and analyzing each core module, XRAG provides insights into how different configurations and components impact the overall performance of RAG systems.
 
+https://github.com/user-attachments/assets/47f9fbb6-f9c3-4e19-bcb9-3970b275193e
+
 ---
 
 ## ✨ Features
