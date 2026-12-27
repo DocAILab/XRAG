@@ -17,6 +17,14 @@ from llama_index.core import Document
 from llama_index.core import SimpleDirectoryReader
 from ..llms.llm import get_llm
 from ..utils import get_module_logger
+from .cofaithfulqa import (
+    COFAITHFULQA_DATASET_ID,
+    COFAITHFULQA_REVISION,
+    COFAITHFULQA_SPLIT,
+    COFAITHFULQA_SUBSETS,
+    build_cofaithfulqa_xrag_dataset,
+    load_cofaithfulqa,
+)
 
 logger = get_module_logger(__name__)
 cfg = Config()
@@ -80,12 +88,51 @@ def build_split(answers, questions, supporting_facts, title2id, title2sentences)
     logger.info(f"questions: {len(questions)}")
     logger.info(f"filter_questions: {len(filter_questions)}")
     return filter_questions,filter_answers, golden_ids, golden_sentences
-def get_qa_dataset(dataset_name: str, files=None, qa_limit: int | None = None):
+def get_qa_dataset(dataset_name: str, files=None, qa_limit: int | None = None, subsets=None):
     """Load a QA dataset and its associated source documents.
 
     For HotpotQA, ``qa_limit`` selects the first N validation questions whose
     supporting articles exist in their context; they become test_data.
+    For CoFaithfulQA (``"cofaithfulqa"``, ``"chengpingan/CoFaithfulQA"``, or
+    ``"cofaithfulqa:<subset1>,<subset2>"``), ``files`` may point to a local
+    JSONL file or directory of per-subset JSONL files; otherwise the pinned
+    Hugging Face revision is loaded.
     """
+    normalized_name = dataset_name.strip().lower() if isinstance(dataset_name, str) else ""
+    if (
+        normalized_name in {"cofaithfulqa", "co_faithful_qa", "chengpingan/cofaithfulqa"}
+        or normalized_name.startswith("cofaithfulqa:")
+    ):
+        if qa_limit is not None and qa_limit < 1:
+            raise ValueError("qa_limit must be greater than zero")
+        parsed_subsets = subsets
+        if parsed_subsets is None and normalized_name.startswith("cofaithfulqa:"):
+            suffix = dataset_name.split(":", 1)[1].strip()
+            if suffix:
+                parsed_subsets = [item.strip() for item in suffix.split(",") if item.strip()]
+        local_path = files if isinstance(files, (str, os.PathLike)) and str(files) else None
+        extra_kwargs = (
+            {
+                "storage_options": {
+                    "client_kwargs": {
+                        "timeout": aiohttp.ClientTimeout(total=cfg.dataset_download_timeout)
+                    }
+                }
+            }
+            if local_path is None
+            else {}
+        )
+        try:
+            examples = load_cofaithfulqa(
+                subsets=parsed_subsets,
+                local_path=local_path,
+                limit=qa_limit,
+                **extra_kwargs,
+            )
+        except (HFDatasetNotFoundError, DataFilesNotFoundError, FileNotFoundDatasetsError) as exc:
+            raise DatasetNotFoundError(str(dataset_name)) from exc
+        return build_cofaithfulqa_xrag_dataset(examples, get_documents_fn=get_documents)
+
     if files is not None:
         # files is a json file, containing a list of {question, answer, file_paths}
         questions = []

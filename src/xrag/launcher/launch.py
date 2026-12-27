@@ -134,12 +134,15 @@ def eval_cli(qa_dataset, query_engine):
             warnings.warn("使用的数据集长度大于数据集本身的最大长度，请修改。 本轮代码无法运行", UserWarning)
     else:
         cfg.test_init_total_number_documents = cfg.n
-    for question, expected_answer, golden_context, golden_context_ids in zip(
-            qa_dataset['test_data']['question'][:cfg.test_init_total_number_documents],
-            qa_dataset['test_data']['expected_answer'][:cfg.test_init_total_number_documents],
-            qa_dataset['test_data']['golden_context'][:cfg.test_init_total_number_documents],
-            qa_dataset['test_data']['golden_context_ids'][:cfg.test_init_total_number_documents]
-    ):
+    test_data = qa_dataset['test_data']
+    parametric_answers = test_data.get('parametric_answer')
+    all_answers = test_data.get('answers')
+    for idx, (question, expected_answer, golden_context, golden_context_ids) in enumerate(zip(
+            test_data['question'][:cfg.test_init_total_number_documents],
+            test_data['expected_answer'][:cfg.test_init_total_number_documents],
+            test_data['golden_context'][:cfg.test_init_total_number_documents],
+            test_data['golden_context_ids'][:cfg.test_init_total_number_documents]
+    )):
         response = transform_and_query(question, cfg, query_engine)
         # 返回node节点
         retrieval_ids = []
@@ -148,9 +151,14 @@ def eval_cli(qa_dataset, query_engine):
             retrieval_ids.append(source_node.metadata['id'])
             retrieval_context.append(source_node.get_content())
         actual_response = response.response
+        eval_kwargs = {}
+        if parametric_answers is not None and idx < len(parametric_answers):
+            eval_kwargs["parametric_answer"] = parametric_answers[idx]
+        if all_answers is not None and idx < len(all_answers):
+            eval_kwargs["context_answers"] = all_answers[idx]
         eval_result = evaluating(question, response, actual_response, retrieval_context, retrieval_ids,
                                  expected_answer, golden_context, golden_context_ids, evaluateResults.metrics,
-                                 evalAgent)
+                                 evalAgent, **eval_kwargs)
         evaluateResults.add(eval_result)
         all_num = all_num + 1
         evaluateResults.print_results()
