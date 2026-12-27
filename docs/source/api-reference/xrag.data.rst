@@ -12,6 +12,14 @@ xrag.data.loader module
    :undoc-members:
    :show-inheritance:
 
+xrag.data.cofaithfulqa module
+-----------------------------
+
+.. automodule:: xrag.data.cofaithfulqa
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 xrag.data.qa\_loader module
 ---------------------------
 

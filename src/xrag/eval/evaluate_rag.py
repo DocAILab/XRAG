@@ -1,5 +1,6 @@
 from ..utils import get_module_logger
 from ..config import Config
+from .cofaithfulqa import COFAITHFULQA_METRICS, score_cofaithfulqa_example
 from .seper import SePerEvaluator
 import numpy as np
 from deepeval.metrics import (
@@ -89,6 +90,7 @@ class EvaluationResult:
                                "NLG_rouge_rouge1", "NLG_rouge_rouge2", "NLG_rouge_rougeL", "NLG_rouge_rougeLsum"
                               ]
         evaluation_metrics += ["SePer_with_context", "SePer_without_context", "SePer_delta"]
+        evaluation_metrics += list(COFAITHFULQA_METRICS)
 
         self.evaluationName = evaluation_metrics
         for i in Map_Uptrain_metrics_truth_val.keys():
@@ -420,7 +422,7 @@ def SePerEvaluate(
 
 
 # response evaluate
-def evaluating(question, response, actual_response, retrieval_context, retrieval_ids, expected_answer, golden_context, golden_context_ids, metrics, evalModelAgent):
+def evaluating(question, response, actual_response, retrieval_context, retrieval_ids, expected_answer, golden_context, golden_context_ids, metrics, evalModelAgent, parametric_answer=None, context_answers=None):
 
     # 创建一个新类，主要是用来记录各个指标有效的个数以及得分
     eval_result = EvaluationResult()
@@ -448,7 +450,14 @@ def evaluating(question, response, actual_response, retrieval_context, retrieval
     # 由于upTrain可以一次计算多个指标，所以这个变量之后会从upTrain的多个指标
     # region llama_index evaluation
     for i in eval_result.evaluationName:
-        if i in metrics and i[0:8] != "DeepEval" and i[0:7] != "UpTrain" and i[0:3] != "NLG" and i[0:5] != "SePer":
+        if (
+            i in metrics
+            and i[0:8] != "DeepEval"
+            and i[0:7] != "UpTrain"
+            and i[0:3] != "NLG"
+            and i[0:5] != "SePer"
+            and not i.startswith("CoFaithfulQA_")
+        ):
             if "Llama_" in getattr(evalModelAgent, "init_errors", {}):
                 eval_result.record_error(i, evalModelAgent.init_errors["Llama_"])
                 continue
@@ -605,6 +614,41 @@ def evaluating(question, response, actual_response, retrieval_context, retrieval
                 eval_result.metrics_results[name]["count"] = 0
                 eval_result.record_error(name, e)
 
+    # endregion
+
+    # region CoFaithfulQA evaluation
+    cofaithfulqa_metrics = [i for i in metrics if i.startswith("CoFaithfulQA_")]
+    if cofaithfulqa_metrics:
+        try:
+            if parametric_answer is None:
+                raise ValueError(
+                    "CoFaithfulQA metrics require parametric_answer for each example."
+                )
+            gold_targets = context_answers if context_answers is not None else expected_answer
+            cf_scores = score_cofaithfulqa_example(
+                actual_response,
+                gold_targets,
+                parametric_answer,
+            )
+            for name in cofaithfulqa_metrics:
+                if name == "CoFaithfulQA_ConR":
+                    eval_result.metrics_results[name]["score"] = cf_scores["con"]
+                    eval_result.metrics_results[name]["count"] = 1
+                elif name == "CoFaithfulQA_MemR":
+                    eval_result.metrics_results[name]["score"] = cf_scores["mem"]
+                    eval_result.metrics_results[name]["count"] = 1
+                elif name == "CoFaithfulQA_Neither":
+                    eval_result.metrics_results[name]["score"] = cf_scores["neither"]
+                    eval_result.metrics_results[name]["count"] = 1
+                elif name == "CoFaithfulQA_MR":
+                    # MR = Mem / (Mem + Con) is defined only when Con + Mem > 0
+                    if cf_scores["con"] + cf_scores["mem"] > 0.0:
+                        eval_result.metrics_results[name]["score"] = cf_scores["mem"]
+                        eval_result.metrics_results[name]["count"] = 1
+        except Exception as exc:
+            logger.exception("CoFaithfulQA evaluation failed")
+            for name in cofaithfulqa_metrics:
+                eval_result.record_error(name, exc)
     # endregion
 
     return eval_result

@@ -100,6 +100,7 @@ XRAG is a benchmarking framework designed to evaluate the foundational component
 
 - **📊 Rich Evaluation Metrics**:
   - Traditional metrics: F1, EM, MRR, Hit@K, MAP, NDCG
+  - Deterministic faithfulness metrics: CoFaithfulQA (`ConR`, `MemR`, `MR`)
   - LLM-based metrics: Faithfulness, Relevancy, Correctness
   - Deep evaluation metrics: Contextual Precision/Recall, Hallucination, Bias
 
@@ -338,6 +339,25 @@ xrag-cli generate -i <input_file> -o <output_file> -n <num_questions> -s <senten
 ```
 
 Automatically generate QA pairs from a folder.
+
+### **Deterministic Faithfulness Evaluation (CoFaithfulQA)**
+
+XRAG includes a self-contained, zero-LLM-judge loader and evaluator for [CoFaithfulQA](https://huggingface.co/datasets/chengpingan/CoFaithfulQA) (NeurIPS 2025, ParamMute) measuring Context Recall (`ConR` ↑), Memory Recall (`MemR` ↓), and Memorization Ratio (`MR = MemR / (MemR + ConR)` ↓) across six QA subsets (`hotpotqa`, `newsqa`, `natural_questions`, `searchqa`, `squad`, `triviaqa`):
+
+```python
+from xrag.data import load_cofaithfulqa
+from xrag.eval import evaluate_cofaithfulqa, format_cofaithfulqa_markdown
+
+# Load from a local JSONL directory/file (stdlib only) or Hugging Face (pinned revision)
+examples = load_cofaithfulqa(local_path="path/to/cofaithfulqa_dir")
+# examples = load_cofaithfulqa()  # downloads chengpingan/CoFaithfulQA test split
+
+predictions = [your_rag_pipeline(ex["question"], ex["context"]) for ex in examples]
+report = evaluate_cofaithfulqa(examples, predictions)
+print(format_cofaithfulqa_markdown(report))
+```
+
+You can also run CoFaithfulQA inside the standard XRAG pipeline by setting `dataset = "cofaithfulqa"` (or `"cofaithfulqa:hotpotqa,squad"`) and including `CoFaithfulQA_ConR`, `CoFaithfulQA_MemR`, and `CoFaithfulQA_MR` in `metrics`.
 
 ---
 

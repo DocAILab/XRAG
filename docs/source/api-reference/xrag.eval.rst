@@ -20,6 +20,14 @@ xrag.eval.EvalModelAgent module
    :undoc-members:
    :show-inheritance:
 
+xrag.eval.cofaithfulqa module
+-----------------------------
+
+.. automodule:: xrag.eval.cofaithfulqa
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 xrag.eval.evaluate\_LLM module
 ------------------------------
 
