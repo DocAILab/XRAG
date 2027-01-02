@@ -1,5 +1,6 @@
 from ..utils import get_module_logger
 from ..config import Config
+from .evaluate_TRT import MAP
 from .seper import SePerEvaluator
 import numpy as np
 from deepeval.metrics import (
@@ -647,20 +648,6 @@ def Em(retrieved_ids, expected_ids):
     if sorted(expected_ids) == sorted(retrieved_ids):
         return 1
     return 0
-
-
-def MAP(retrieved_ids, expected_ids):
-    if retrieved_ids is None or expected_ids is None:
-        raise ValueError("Retrieved ids and expected ids must be provided")
-    if len(retrieved_ids) == 0:
-        return 0.0
-    score = 0.0
-    for i, id in enumerate(expected_ids):
-        if id in retrieved_ids:
-            score += (i + 1) / (retrieved_ids.index(id) + 1)
-    return score / len(expected_ids)
-
-
 
 
 def DCG(retrieved_ids, expected_ids):

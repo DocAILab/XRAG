@@ -118,8 +118,8 @@ def evaluating_TRT(retrieval_ids, golden_context_ids):
     eval_result.results["F1"] = F1(retrieval_ids, golden_context_ids)
     eval_result.results["em"] = Em(retrieval_ids, golden_context_ids)
     eval_result.results["mrr"] = Mrr(retrieval_ids, golden_context_ids)
-    eval_result.results["hit1"] = Hit(retrieval_ids, golden_context_ids[0:1])
-    eval_result.results["hit10"] = Hit(retrieval_ids, golden_context_ids[0:10])
+    eval_result.results["hit1"] = Hit(retrieval_ids[0:1], golden_context_ids)
+    eval_result.results["hit10"] = Hit(retrieval_ids[0:10], golden_context_ids)
     eval_result.results["MAP"] = MAP(retrieval_ids, golden_context_ids)
     eval_result.results["NDCG"] = NDCG(retrieval_ids, golden_context_ids)
     eval_result.results["DCG"] = DCG(retrieval_ids, golden_context_ids)
@@ -171,23 +171,25 @@ def F1(retrieved_ids, expected_ids):
 
 
 def Em(retrieved_ids, expected_ids):
-    retrieved_ids.sort()
-    expected_ids.sort()
-    if expected_ids == retrieved_ids:
+    if sorted(expected_ids) == sorted(retrieved_ids):
         return 1
     return 0
 
 
 def MAP(retrieved_ids, expected_ids):
+    """Average precision for one query, averaged across queries by the caller."""
     if retrieved_ids is None or expected_ids is None:
         raise ValueError("Retrieved ids and expected ids must be provided")
-    if len(retrieved_ids) == 0:
+    remaining = set(expected_ids)
+    total = len(remaining)
+    if not total:
         return 0.0
     score = 0.0
-    for i, id in enumerate(expected_ids):
-        if id in retrieved_ids:
-            score += (i + 1) / (retrieved_ids.index(id) + 1)
-    return score / len(expected_ids)
+    for rank, doc_id in enumerate(retrieved_ids, start=1):
+        if doc_id in remaining:
+            remaining.remove(doc_id)
+            score += (total - len(remaining)) / rank
+    return score / total
 
 
 def DCG(retrieved_ids, expected_ids):
