@@ -134,12 +134,14 @@ class EvaluationResult:
         self.errors.setdefault(metric, []).append(message)
         logger.error("Metric %s failed: %s", metric, message)
     def print_results(self):
+        n = self.results["n"]
         for key, value in self.results.items():
             if key in self.metrics:
                 if key == 'n':
                     print(f"{key}: {value}")
                 else:
-                    print(f"{key}: {value/self.results['n']}")
+                    avg = value / n if n > 0 else 0.0
+                    print(f"{key}: {avg}")
         for key, value in self.metrics_results.items():
             if key in self.metrics:
                 if value['count'] == 0:
@@ -150,12 +152,14 @@ class EvaluationResult:
     def get_results_str(self):
         ans = ''
         cur = 0
+        n = self.results["n"]
         for key, value in self.results.items():
             if key in self.metrics:
                 if key == 'n':
                     ans += f"{key}: {value}"+ ",\t"
                 else:
-                    ans += f"{key}: {value/self.results['n']:.2f}"+ ",\t"
+                    avg = value / n if n > 0 else 0.0
+                    ans += f"{key}: {avg:.2f}"+ ",\t"
                 cur += 1
                 if cur % 5 == 0:
                     ans += "\n"
@@ -173,23 +177,25 @@ class EvaluationResult:
 
     def print_results_to_path(self, path, config, sample_arr):
         print("save data to " + path)
-        f = open(path, 'a')
-        f.writelines("\n")
-        f.writelines("=========================== begin ==================\n")
-        f.writelines("database: " + config.dataset + "\n")
-        f.writelines("sample_arr: " + str(sample_arr) + "\n")
-        for key, value in self.results.items():
-            if key in self.metrics:
-                if key == 'n':
-                    f.writelines(f"{key}: {value}\n")
-                else:
-                    f.writelines(f"{key}: {value/self.results['n']}\n")
-        for key, value in self.metrics_results.items():
-            if key in self.metrics:
-                if value['count'] == 0:
-                    f.writelines(f"{key}: 0, valid number : {value['count']}\n")
-                else:
-                    f.writelines(f"{key}: {value['score']/value['count']}, valid number : {value['count']}\n")
+        n = self.results["n"]
+        with open(path, 'a') as f:
+            f.writelines("\n")
+            f.writelines("=========================== begin ==================\n")
+            f.writelines("database: " + config.dataset + "\n")
+            f.writelines("sample_arr: " + str(sample_arr) + "\n")
+            for key, value in self.results.items():
+                if key in self.metrics:
+                    if key == 'n':
+                        f.writelines(f"{key}: {value}\n")
+                    else:
+                        avg = value / n if n > 0 else 0.0
+                        f.writelines(f"{key}: {avg}\n")
+            for key, value in self.metrics_results.items():
+                if key in self.metrics:
+                    if value['count'] == 0:
+                        f.writelines(f"{key}: 0, valid number : {value['count']}\n")
+                    else:
+                        f.writelines(f"{key}: {value['score']/value['count']}, valid number : {value['count']}\n")
 
 # 在使用uptrain本地模型前，请下载ollama
 def upTrain_evaluate_self(
@@ -652,43 +658,46 @@ def Em(retrieved_ids, expected_ids):
 def MAP(retrieved_ids, expected_ids):
     if retrieved_ids is None or expected_ids is None:
         raise ValueError("Retrieved ids and expected ids must be provided")
-    if len(retrieved_ids) == 0:
+    expected_set = set(expected_ids)
+    if len(retrieved_ids) == 0 or len(expected_set) == 0:
         return 0.0
     score = 0.0
-    for i, id in enumerate(expected_ids):
-        if id in retrieved_ids:
-            score += (i + 1) / (retrieved_ids.index(id) + 1)
-    return score / len(expected_ids)
-
-
+    hits = 0
+    seen = set()
+    for rank, doc_id in enumerate(retrieved_ids, start=1):
+        if doc_id in expected_set and doc_id not in seen:
+            seen.add(doc_id)
+            hits += 1
+            score += hits / rank
+    return score / len(expected_set)
 
 
 def DCG(retrieved_ids, expected_ids):
     if retrieved_ids is None or expected_ids is None:
         raise ValueError("Retrieved ids and expected ids must be provided")
+    expected_set = set(expected_ids)
+    seen = set()
     score = 0.0
-    for i, id in enumerate(retrieved_ids):
-        if id in expected_ids:
+    for i, doc_id in enumerate(retrieved_ids):
+        if doc_id in expected_set and doc_id not in seen:
+            seen.add(doc_id)
             # index starts at 0, so add 1 to the index
-            score += (1) / np.log2((i + 1) + 1)
+            score += 1.0 / np.log2((i + 1) + 1)
 
-    return score
+    return float(score)
+
 
 def IDCG(retreived_ids, expected_ids):
-    temp_1 = []
-    temp_2 = []
-    for a in retreived_ids:
-        if a in expected_ids:
-            temp_1.append(a)
-        else:
-            temp_2.append(a)
-    temp_1.append(temp_2)
-    idcg = DCG(temp_1, expected_ids)
-    return idcg
+    if retreived_ids is None or expected_ids is None:
+        raise ValueError("Retrieved ids and expected ids must be provided")
+    ideal_hits = min(len(retreived_ids), len(set(expected_ids)))
+    return float(sum(1.0 / np.log2((i + 1) + 1) for i in range(ideal_hits)))
+
+
 def NDCG(retrieved_ids, expected_ids):
     dcg = DCG(retrieved_ids, expected_ids)
     idcg = IDCG(retrieved_ids, expected_ids)
     if idcg == 0:
-        return 0
-    return dcg / idcg
+        return 0.0
+    return float(dcg / idcg)
 # endregion
