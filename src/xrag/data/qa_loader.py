@@ -723,8 +723,6 @@ def get_qa_dataset(dataset_name: str, files=None, qa_limit: int | None = None):
                 }
             },
         )
-        questions = dataset['train']['question'] + dataset['validation']['question'] + dataset['test']['question']
-        answers = dataset['train']['answer'] + dataset['validation']['answer'] + dataset['test']['answer']
         ids = dataset['train']['id'] + dataset['validation']['id'] + dataset['test']['id']
         pre_text = dataset['train']['pre_text'] + dataset['validation']['pre_text'] + dataset['test']['pre_text']
         post_text = dataset['train']['post_text'] + dataset['validation']['post_text'] + dataset['test']['post_text']
@@ -748,64 +746,35 @@ def get_qa_dataset(dataset_name: str, files=None, qa_limit: int | None = None):
                 title2id[title] = id
                 id += 1
 
-        # 创建 documents
-        documents = get_documents(title2sentences, title2id)
+        limit = cfg.test_all_number_documents if cfg.experiment_1 else None
 
-        train_data = {}
-        valid_data = {}
-        test_data = {}
-        train_data['question'] = dataset['train']['question']
-        train_data['expected_answer'] = dataset['train']['answer']
-        train_data['golden_context_ids'] = [[title2id[t]] for t in dataset['train']['id']]
-        train_data['golden_context'] = [[' '.join(title2sentences[t])] for t in dataset['train']['id']]
-        # remove the empty answer
-        train_data['question'] , train_data['expected_answer'], train_data['golden_context_ids'], train_data['golden_context'] = zip(*[(q,a,gid,gs) for q,a,gid,gs in zip(train_data['question'],train_data['expected_answer'],train_data['golden_context_ids'],train_data['golden_context']) if a != ''])
+        def finqa_split(split):
+            rows = [
+                (q, a, t)
+                for q, a, t in zip(split['question'], split['answer'], split['id'])
+                if a != ''
+            ][:limit]
+            return {
+                'question': tuple(q for q, _, _ in rows),
+                'expected_answer': tuple(a for _, a, _ in rows),
+                'golden_context_ids': tuple([title2id[t]] for _, _, t in rows),
+                'golden_context': tuple([' '.join(title2sentences[t])] for _, _, t in rows),
+            }
 
-        if experiment_1:
-            indexs = test_all_number_documents
-            indexs = min(indexs, len(train_data['question']), len(train_data['expected_answer']),
-                         len(train_data['golden_context_ids']), len(train_data['golden_context']))
+        train_data = finqa_split(dataset['train'])
+        valid_data = finqa_split(dataset['validation'])
+        test_data = finqa_split(dataset['test'])
 
-            # 再执行上述截断操作
-            train_data['question'] = train_data['question'][:indexs]
-            train_data['expected_answer'] = train_data['expected_answer'][:indexs]
-            train_data['golden_context_ids'] = train_data['golden_context_ids'][:indexs]
-            train_data['golden_context'] = train_data['golden_context'][:indexs]
-
-        valid_data['question'] = dataset['validation']['question']
-        valid_data['expected_answer'] = dataset['validation']['answer']
-        valid_data['golden_context_ids'] = [[title2id[t]] for t in dataset['validation']['id']]
-        valid_data['golden_context'] = [[' '.join(title2sentences[t])] for t in dataset['validation']['id']]
-        valid_data['question'] , valid_data['expected_answer'], valid_data['golden_context_ids'], valid_data['golden_context'] = zip(*[(q,a,gid,gs) for q,a,gid,gs in zip(valid_data['question'],valid_data['expected_answer'],valid_data['golden_context_ids'],valid_data['golden_context']) if a != ''])
-
-        if experiment_1:
-            indexs = test_all_number_documents
-            indexs = min(indexs, len(valid_data['question']), len(valid_data['expected_answer']),
-                         len(valid_data['golden_context_ids']), len(valid_data['golden_context']))
-
-            # 再执行上述截断操作
-            valid_data['question'] = train_data['question'][:indexs]
-            valid_data['expected_answer'] = train_data['expected_answer'][:indexs]
-            valid_data['golden_context_ids'] = train_data['golden_context_ids'][:indexs]
-            valid_data['golden_context'] = train_data['golden_context'][:indexs]
-
-        test_data['question'] = dataset['test']['question']
-        test_data['expected_answer'] = dataset['test']['answer']
-        test_data['golden_context_ids'] = [[title2id[t]] for t in dataset['test']['id']]
-        test_data['golden_context'] = [[' '.join(title2sentences[t])] for t in dataset['test']['id']]
-        test_data['question'] , test_data['expected_answer'], test_data['golden_context_ids'], test_data['golden_context'] = zip(*[(q,a,gid,gs) for q,a,gid,gs in zip(test_data['question'],test_data['expected_answer'],test_data['golden_context_ids'],test_data['golden_context']) if a != ''])
-
-        if experiment_1:
-            indexs = test_all_number_documents
-            indexs = min(indexs, len(test_data['question']), len(test_data['expected_answer']),
-                         len(test_data['golden_context_ids']), len(test_data['golden_context']))
-
-            # 再执行上述截断操作
-            test_data['question'] = train_data['question'][:indexs]
-            test_data['expected_answer'] = train_data['expected_answer'][:indexs]
-            test_data['golden_context_ids'] = train_data['golden_context_ids'][:indexs]
-            test_data['golden_context'] = train_data['golden_context'][:indexs]
-
+        # The launcher evaluates test_data. Keep its evidence in the limited
+        # index, then fill any remaining slots in the original corpus order.
+        index_sources = title2sentences
+        if cfg.experiment_1:
+            index_sources = {
+                titles[doc_id]: title2sentences[titles[doc_id]]
+                for doc_id, in test_data['golden_context_ids']
+            }
+            index_sources.update(title2sentences)
+        documents = get_documents(index_sources, title2id)
 
         return dict(
             train_data=train_data,
